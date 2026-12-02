@@ -1,0 +1,6 @@
+{
+  "name": "باغ الفبا",
+  "description": "اپلیکیشن آموزش الفبای فارسی، ترکیب حروف و جمله‌سازی برای کودکان کلاس اول دبستان با بازی، تلفظ صوتی و گیمیفیکیشن",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

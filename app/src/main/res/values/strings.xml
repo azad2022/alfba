@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">باغ الفبا</string>
+    <string name="home_greeting">سلام قهرمان کوچک! آماده بازی و یادگیری هستی؟</string>
+    <string name="stage_letters_title">باغ نشانه‌ها</string>
+    <string name="stage_letters_subtitle">آشنایی با ۳۲ حرف الفبای فارسی</string>
+    <string name="stage_words_title">کارگاه کلمه‌سازی</string>
+    <string name="stage_words_subtitle">ترکیب حروف، هجا و ساخت کلمه</string>
+    <string name="stage_sentences_title">دنیای جمله‌ها</string>
+    <string name="stage_sentences_subtitle">ساخت جمله‌های کوتاه و شاد</string>
+    <string name="daily_mission_title">مأموریت ۳ دقیقه‌ای امروز</string>
+    <string name="badges_title">کلکسیون نشان‌ها</string>
+    <string name="parent_zone_title">منطقه والدین</string>
+    <string name="mic_permission_needed">برای ضبط صدای قشنگت، اجازه میکروفون رو بده!</string>
+    <string name="cd_mascot">گنجشک دانای باغ الفبا</string>
+    <string name="cd_speak">پخش صدا</string>
+    <string name="cd_back">بازگشت</string>
+    <string name="cd_parent_settings">تنظیمات والدین</string>
+    <string name="cd_badges">نشان‌های افتخار</string>
+</resources>
