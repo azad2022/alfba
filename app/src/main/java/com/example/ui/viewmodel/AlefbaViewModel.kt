@@ -176,6 +176,9 @@ class AlefbaViewModel(application: Application) : AndroidViewModel(application) 
     fun downloadAllTeacherVoices() = audioEngine.downloadAllTeacherVoices()
 
     fun playTap() = audioEngine.playTapPop()
+    fun playBubblePop() = audioEngine.playBubblePop()
+    fun playWordSnap() = audioEngine.playWordSnap()
+    fun playBrushSparkle() = audioEngine.playBrushSparkle()
     fun playSuccess() = audioEngine.playSuccessChime()
     fun playRetry() = audioEngine.playGentleRetry()
 

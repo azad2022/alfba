@@ -590,7 +590,9 @@ fun CartoonTrainPositionBadge(
             )
 
             slots.forEachIndexed { idx, isActive ->
-                val x = startX + idx * (carW + gap)
+                // Persian is RTL: first position ("اول", idx=0) is rightmost, last ("آخر") is leftmost
+                val visualIdx = slots.size - 1 - idx
+                val x = startX + visualIdx * (carW + gap)
                 val carColor = if (isActive) activeColor else Color(0xFFD5DCE4)
                 drawRoundRect(
                     color = carColor,

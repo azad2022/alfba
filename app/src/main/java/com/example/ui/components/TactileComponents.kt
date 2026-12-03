@@ -46,6 +46,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.ui.text.style.TextOverflow
@@ -127,6 +128,21 @@ fun String.toAsciiDigits(): String {
         }
     }
     return sb.toString()
+}
+
+private val persianDiacritics = setOf('\u064E', '\u064F', '\u0650', '\u0651', '\u0652', '\u064B', '\u064C', '\u064D')
+
+/**
+ * Strips combining harakat before masking the target letter so '؟' never carries a floating diacritic.
+ */
+fun maskTargetLetter(word: String, targetGlyph: String): String {
+    val targetChars = if (targetGlyph == "ا") "آاأ" else targetGlyph
+    return buildString {
+        for (ch in word) {
+            if (ch in persianDiacritics) continue
+            append(if (targetChars.contains(ch)) '؟' else ch)
+        }
+    }
 }
 
 @Composable
@@ -290,50 +306,7 @@ fun AnimatedGuideHand(
  */
 @Composable
 fun FloatingGardenBackdrop(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "garden_sky")
-    val drift by transition.animateFloat(
-        initialValue = -18f,
-        targetValue = 18f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(3600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "cloud_drift"
-    )
-    val twinkle by transition.animateFloat(
-        initialValue = 0.5f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "star_twinkle"
-    )
-
-    Box(modifier = modifier) {
-        Text(
-            text = "☁️",
-            fontSize = 30.sp,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .offset(x = (24 + drift).dp, y = 14.dp)
-        )
-        Text(
-            text = "✨",
-            fontSize = 20.sp,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = 22.dp)
-                .scale(twinkle)
-        )
-        Text(
-            text = "🦋",
-            fontSize = 24.sp,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = (-28 - drift * 0.6f).dp, y = 24.dp)
-        )
-    }
+    CartoonSkyWorld(modifier = modifier)
 }
 
 /**
@@ -421,7 +394,12 @@ fun MascotSpeechBanner(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(text = "🐥", fontSize = 18.sp)
+                    CartoonIllustration(
+                        subject = CartoonSubject.CHICK,
+                        accentColor = SunnyMarigold,
+                        size = 24.dp,
+                        showCircleFrame = false
+                    )
                     Text(
                         text = "جیک‌جیکِ باغ الفبا",
                         style = MaterialTheme.typography.titleMedium,
@@ -455,6 +433,9 @@ fun TopGardenBar(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -480,7 +461,9 @@ fun TopGardenBar(
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineMedium,
-                color = DeepInk
+                color = DeepInk,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
@@ -636,7 +619,26 @@ fun CelebrationOverlay(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(text = "🌟🎉🦋", fontSize = 48.sp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        CartoonIllustration(
+                            subject = CartoonSubject.SPARKLE,
+                            accentColor = SunnyMarigold,
+                            size = 52.dp
+                        )
+                        CartoonIllustration(
+                            subject = CartoonSubject.TROPHY,
+                            accentColor = SunnyMarigold,
+                            size = 74.dp
+                        )
+                        CartoonIllustration(
+                            subject = CartoonSubject.BUTTERFLY,
+                            accentColor = CoralPeach,
+                            size = 52.dp
+                        )
+                    }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = message.orEmpty(),
@@ -824,10 +826,16 @@ fun TeacherCompanionDock(
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    Icon(
+                        imageVector = Icons.Rounded.RecordVoiceOver,
+                        contentDescription = null,
+                        tint = if (isSpeaking) SoftMintDark else CoralPeach,
+                        modifier = Modifier.size(16.dp)
+                    )
                     Text(
-                        text = "👩‍🏫 خانم سارا",
+                        text = "خانم سارا",
                         style = MaterialTheme.typography.labelLarge,
                         color = if (isSpeaking) SoftMintDark else CoralPeach
                     )

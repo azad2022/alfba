@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Backspace
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
@@ -53,14 +54,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.curriculum.CurriculumCatalog
+import com.example.ui.components.CartoonIllustration
 import com.example.ui.components.CartoonSparkleBurst
-import com.example.ui.components.CartoonWobbleBadge
 import com.example.ui.components.ClayButton
 import com.example.ui.components.ClayCard
 import com.example.ui.components.TopGardenBar
+import com.example.ui.components.resolveCartoonSubject
 import com.example.ui.components.toPersianDigits
 import com.example.ui.theme.CoralContainer
 import com.example.ui.theme.CoralPeach
@@ -79,48 +80,12 @@ import com.example.ui.theme.SoftMintContainer
 import com.example.ui.theme.SunnyContainer
 import com.example.ui.viewmodel.AlefbaUiState
 
-private fun wordVisualIcon(word: String): String = when (word) {
-    "بابا" -> "👨"
-    "آب" -> "💧"
-    "داد." -> "🤝"
-    "مادر" -> "👩"
-    "نان" -> "🍞"
-    "آورد." -> "🧺"
-    "سارا" -> "👧"
-    "سیب" -> "🍎"
-    "دارد." -> "🤲"
-    "باران" -> "🌧️"
-    "روی" -> "⬆️"
-    "گل" -> "🌸"
-    "بارید." -> "💦"
-    "من" -> "🧒"
-    "کتاب" -> "📖"
-    "می‌خوانم." -> "👀"
-    "پروانه" -> "🦋"
-    "نشست." -> "🪑"
-    "خورشید" -> "🌞"
-    "در" -> "✨"
-    "آسمان" -> "☁️"
-    "است." -> "⭐"
-    "درخت" -> "🌳"
-    "برگ" -> "🍃"
-    "سبز" -> "💚"
-    "جوجه" -> "🐥"
-    "زرد" -> "💛"
-    "دانه" -> "🌾"
-    "خورد." -> "😋"
-    "زنبور" -> "🐝"
-    "عسل" -> "🍯"
-    "شیرین" -> "🍬"
-    "ساخت." -> "🛠️"
-    else -> "🌟"
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SentenceBuilderScreen(
     state: AlefbaUiState,
     onTapWord: () -> Unit,
+    onSnapCorrect: () -> Unit,
     onRetry: () -> Unit,
     onSentenceCompleted: (String, String) -> Unit,
     onBack: () -> Unit
@@ -221,11 +186,16 @@ fun SentenceBuilderScreen(
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text(text = item.emojiScene, fontSize = 20.sp)
+                                CartoonIllustration(
+                                    subject = resolveCartoonSubject(item.fullSentence),
+                                    accentColor = CoralPeach,
+                                    size = 26.dp,
+                                    showCircleFrame = false
+                                )
                                 Text(
-                                    text = "${(idx + 1).toPersianDigits()}",
+                                    text = (idx + 1).toPersianDigits(),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = if (selected) Color.White else DeepInk
                                 )
@@ -256,21 +226,46 @@ fun SentenceBuilderScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        CartoonWobbleBadge(
-                            emoji = lesson.emojiScene,
+                        CartoonIllustration(
+                            subject = resolveCartoonSubject(lesson.fullSentence),
                             accentColor = CoralPeach,
-                            size = 68.dp
+                            size = 72.dp
                         )
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             Text(
                                 text = lesson.fullSentence,
                                 style = MaterialTheme.typography.titleLarge,
                                 color = DeepInk
                             )
-                            Text(
-                                text = lesson.words.joinToString("  ⬅️  ") { wordVisualIcon(it) },
-                                fontSize = 22.sp
-                            )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                lesson.words.forEachIndexed { wIdx, w ->
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        CartoonIllustration(
+                                            subject = resolveCartoonSubject(w),
+                                            accentColor = CoralPeach,
+                                            size = 28.dp,
+                                            showCircleFrame = false
+                                        )
+                                        if (wIdx < lesson.words.lastIndex) {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                                contentDescription = null,
+                                                tint = CoralPeach,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -283,7 +278,7 @@ fun SentenceBuilderScreen(
                     borderColor = if (isSolved) LeafGreen else SoftMint
                 ) {
                     Text(
-                        text = if (isSolved) "عالی! داستان کامل شد ✨" else "کارت‌های تصویر را به ترتیب بچین:",
+                        text = if (isSolved) "عالی! داستان کامل شد" else "کارت‌های تصویر را به ترتیب بچین:",
                         style = MaterialTheme.typography.titleMedium,
                         color = DeepInk
                     )
@@ -315,7 +310,12 @@ fun SentenceBuilderScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    Text(text = wordVisualIcon(expectedWord), fontSize = 20.sp)
+                                    CartoonIllustration(
+                                        subject = resolveCartoonSubject(expectedWord),
+                                        accentColor = LavenderBerry,
+                                        size = 24.dp,
+                                        showCircleFrame = false
+                                    )
                                     Text(
                                         text = if (isFilled) builtWords[slotIdx] else expectedWord,
                                         style = MaterialTheme.typography.titleMedium,
@@ -371,15 +371,16 @@ fun SentenceBuilderScreen(
                             shadowColor = if (used) SoftBorder else LavenderDark,
                             onClick = if (used || isSolved) null else {
                                 {
-                                    onTapWord()
                                     val expected = lesson.words[pickedIndices.size]
                                     if (wordText == expected) {
                                         wrongWordIdx = -1
                                         pickedIndices.add(wordIdx)
+                                        onSnapCorrect()
                                         if (pickedIndices.size == lesson.words.size) {
                                             onSentenceCompleted(lesson.id, lesson.fullSentence)
                                         }
                                     } else {
+                                        onTapWord()
                                         wrongWordIdx = wordIdx
                                         wrongShakeTrigger++
                                         onRetry()
@@ -389,9 +390,15 @@ fun SentenceBuilderScreen(
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text(text = wordVisualIcon(wordText), fontSize = 24.sp)
+                                CartoonIllustration(
+                                    subject = resolveCartoonSubject(wordText),
+                                    accentColor = LavenderBerry,
+                                    size = 30.dp,
+                                    showCircleFrame = false,
+                                    isActive = !used
+                                )
                                 Text(
                                     text = wordText,
                                     style = MaterialTheme.typography.titleLarge,

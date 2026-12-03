@@ -479,31 +479,58 @@ class PersianAudioEngine(context: Context) {
         voicePlayer.play()
     }
 
+    @Volatile
+    private var lastBrushSparkleMs = 0L
+
     fun playTapPop() {
         if (!soundEffectsEnabled) return
         scope.launch(Dispatchers.IO) {
-            playNotes(listOf(587.33), durationMs = 55)
+            playSweep(startFreq = 520.0, endFreq = 780.0, durationMs = 55)
+        }
+    }
+
+    fun playBubblePop() {
+        if (!soundEffectsEnabled) return
+        scope.launch(Dispatchers.IO) {
+            playSweep(startFreq = 320.0, endFreq = 1040.0, durationMs = 85)
+        }
+    }
+
+    fun playWordSnap() {
+        if (!soundEffectsEnabled) return
+        scope.launch(Dispatchers.IO) {
+            playNotes(listOf(587.33, 880.00), durationMs = 60, harmonics = true)
+        }
+    }
+
+    fun playBrushSparkle() {
+        if (!soundEffectsEnabled) return
+        val now = System.currentTimeMillis()
+        if (now - lastBrushSparkleMs < 180L) return
+        lastBrushSparkleMs = now
+        scope.launch(Dispatchers.IO) {
+            playNotes(listOf(1046.50, 1318.51), durationMs = 42, harmonics = true)
         }
     }
 
     fun playSuccessChime() {
         if (!soundEffectsEnabled) return
         scope.launch(Dispatchers.IO) {
-            playNotes(listOf(523.25, 659.25, 783.99, 1046.50), durationMs = 95)
+            playNotes(listOf(523.25, 659.25, 783.99, 1046.50), durationMs = 90, harmonics = true)
         }
     }
 
     fun playGentleRetry() {
         if (!soundEffectsEnabled) return
         scope.launch(Dispatchers.IO) {
-            playNotes(listOf(392.00, 349.23), durationMs = 125)
+            playSweep(startFreq = 440.0, endFreq = 250.0, durationMs = 175)
         }
     }
 
     fun playStarSparkle() {
         if (!soundEffectsEnabled) return
         scope.launch(Dispatchers.IO) {
-            playNotes(listOf(659.25, 783.99, 987.77, 1318.51), durationMs = 80)
+            playNotes(listOf(587.33, 739.99, 880.00, 1174.66, 1479.98), durationMs = 78, harmonics = true)
         }
     }
 
@@ -521,26 +548,31 @@ class PersianAudioEngine(context: Context) {
     }
 
     private fun ensureBackgroundLullabyWav(): File {
-        val file = File(appContext.cacheDir, "garden_lullaby.wav")
+        File(appContext.cacheDir, "garden_lullaby.wav").delete()
+        val file = File(appContext.cacheDir, "garden_lullaby_v2.wav")
         if (file.exists() && file.length() > 1000) return file
 
         val sampleRate = 22050
-        val melodyFreqs = listOf(
-            523.25, 659.25, 587.33, 440.00,
-            523.25, 659.25, 783.99, 659.25,
-            587.33, 523.25, 440.00, 392.00,
-            440.00, 523.25, 587.33, 523.25
+        // Gentle cheerful music-box melody + soft warm bass accompaniment
+        val melodyWithBass = listOf(
+            523.25 to 261.63, 659.25 to 261.63, 783.99 to 329.63, 659.25 to 261.63,
+            587.33 to 293.66, 698.46 to 293.66, 659.25 to 261.63, 523.25 to 261.63,
+            440.00 to 220.00, 523.25 to 220.00, 659.25 to 261.63, 587.33 to 196.00,
+            523.25 to 261.63, 587.33 to 293.66, 659.25 to 261.63, 523.25 to 261.63
         )
-        val noteSamples = (sampleRate * 0.45).toInt()
-        val pcm = ShortArray(melodyFreqs.size * noteSamples)
+        val noteSamples = (sampleRate * 0.42).toInt()
+        val pcm = ShortArray(melodyWithBass.size * noteSamples)
 
-        melodyFreqs.forEachIndexed { idx, freq ->
+        melodyWithBass.forEachIndexed { idx, (melodyFreq, bassFreq) ->
             val offset = idx * noteSamples
             for (i in 0 until noteSamples) {
                 val t = i.toDouble() / sampleRate
-                val env = exp(-3.5 * t) * if (i < 300) i / 300.0 else 1.0
-                val wave = sin(2.0 * PI * freq * t) * 0.55 + sin(2.0 * PI * (freq * 0.5) * t) * 0.25
-                pcm[offset + i] = (wave * env * 9000.0).toInt().toShort()
+                val env = exp(-3.4 * t) * if (i < 260) i / 260.0 else 1.0
+                val bellTone = sin(2.0 * PI * melodyFreq * t) * 0.48 +
+                    sin(2.0 * PI * (melodyFreq * 2.0) * t) * 0.14
+                val warmBass = sin(2.0 * PI * bassFreq * t) * 0.24
+                val sample = ((bellTone + warmBass) * env * 8200.0).toInt().coerceIn(-32000, 32000)
+                pcm[offset + i] = sample.toShort()
             }
         }
         val dataBytes = ByteArray(pcm.size * 2)
@@ -550,24 +582,52 @@ class PersianAudioEngine(context: Context) {
         return file
     }
 
-    private fun playNotes(frequencies: List<Double>, durationMs: Int) {
-        try {
-            val sampleRate = 22050
-            val samplesPerNote = (sampleRate * durationMs) / 1000
-            val totalSamples = samplesPerNote * frequencies.size
-            val buffer = ShortArray(totalSamples)
+    private fun playSweep(startFreq: Double, endFreq: Double, durationMs: Int) {
+        val sampleRate = 22050
+        val totalSamples = (sampleRate * durationMs) / 1000
+        if (totalSamples <= 0) return
+        val buffer = ShortArray(totalSamples)
+        var phase = 0.0
+        for (i in 0 until totalSamples) {
+            val frac = i.toDouble() / totalSamples
+            val freq = startFreq + (endFreq - startFreq) * frac
+            phase += 2.0 * PI * freq / sampleRate
+            val attack = if (i < 80) i / 80.0 else 1.0
+            val decay = (1.0 - frac) * exp(-2.5 * frac)
+            val wave = sin(phase) * 0.72 + sin(phase * 2.0) * 0.22
+            buffer[i] = (wave * attack * decay * 14500.0).toInt().coerceIn(-32000, 32000).toShort()
+        }
+        writeAndPlayPcm(buffer, sampleRate, durationMs + 50)
+    }
 
-            frequencies.forEachIndexed { idx, freq ->
-                val start = idx * samplesPerNote
-                for (i in 0 until samplesPerNote) {
-                    val t = i.toDouble() / sampleRate
-                    val attack = if (i < 120) i / 120.0 else 1.0
-                    val decay = exp(-6.0 * t)
-                    val sample = sin(2.0 * PI * freq * t) * attack * decay
-                    buffer[start + i] = (sample * 14000.0).toInt().toShort()
+    private fun playNotes(frequencies: List<Double>, durationMs: Int, harmonics: Boolean = false) {
+        val sampleRate = 22050
+        val samplesPerNote = (sampleRate * durationMs) / 1000
+        val totalSamples = samplesPerNote * frequencies.size
+        if (totalSamples <= 0) return
+        val buffer = ShortArray(totalSamples)
+
+        frequencies.forEachIndexed { idx, freq ->
+            val start = idx * samplesPerNote
+            for (i in 0 until samplesPerNote) {
+                val t = i.toDouble() / sampleRate
+                val attack = if (i < 110) i / 110.0 else 1.0
+                val decay = exp(-5.8 * t)
+                val wave = if (harmonics) {
+                    sin(2.0 * PI * freq * t) * 0.68 +
+                        sin(2.0 * PI * (freq * 2.0) * t) * 0.22 +
+                        sin(2.0 * PI * (freq * 3.0) * t) * 0.08
+                } else {
+                    sin(2.0 * PI * freq * t)
                 }
+                buffer[start + i] = (wave * attack * decay * 14000.0).toInt().coerceIn(-32000, 32000).toShort()
             }
+        }
+        writeAndPlayPcm(buffer, sampleRate, frequencies.size * durationMs + 60)
+    }
 
+    private fun writeAndPlayPcm(buffer: ShortArray, sampleRate: Int, waitMs: Int) {
+        try {
             val minBuf = AudioTrack.getMinBufferSize(
                 sampleRate,
                 AudioFormat.CHANNEL_OUT_MONO,
@@ -588,14 +648,14 @@ class PersianAudioEngine(context: Context) {
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                         .build()
                 )
-                .setBufferSizeInBytes(maxOf(safeMinBuf, totalSamples * 2))
+                .setBufferSizeInBytes(maxOf(safeMinBuf, buffer.size * 2))
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .build()
 
             if (track.state == AudioTrack.STATE_INITIALIZED) {
                 track.write(buffer, 0, buffer.size)
                 track.play()
-                Thread.sleep((frequencies.size * durationMs + 60).toLong())
+                Thread.sleep(waitMs.toLong())
                 track.stop()
             }
             track.release()

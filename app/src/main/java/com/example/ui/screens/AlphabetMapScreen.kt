@@ -59,11 +59,12 @@ import com.example.data.curriculum.CurriculumCatalog
 import com.example.domain.model.PersianLetter
 import com.example.ui.components.AnimatedGuideHand
 import com.example.ui.components.CartoonGlossyBubble
+import com.example.ui.components.CartoonIllustration
 import com.example.ui.components.CartoonStaggeredPop
-import com.example.ui.components.CartoonWobbleBadge
 import com.example.ui.components.ClayCard
 import com.example.ui.components.StarRatingRow
 import com.example.ui.components.TopGardenBar
+import com.example.ui.components.resolveCartoonSubject
 import com.example.ui.components.toPersianDigits
 import com.example.ui.theme.CreamSky
 import com.example.ui.theme.DeepInk
@@ -163,8 +164,8 @@ fun AlphabetMapScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                CartoonWobbleBadge(
-                                    emoji = chapter.emoji,
+                                CartoonIllustration(
+                                    subject = resolveCartoonSubject(chapter.title),
                                     accentColor = if (unlocked) chapter.accentColor else LockedStone,
                                     isActive = unlocked,
                                     size = 54.dp
@@ -351,11 +352,14 @@ private fun LetterTile(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
-                Text(
-                    text = letter.characterEmoji,
-                    fontSize = 24.sp,
+                CartoonIllustration(
+                    subject = resolveCartoonSubject(letter.exampleWord),
+                    accentColor = letter.accentColor,
+                    size = 34.dp,
+                    showCircleFrame = false,
+                    isActive = unlocked,
                     modifier = Modifier.graphicsLayer {
-                        if (unlocked) rotationZ = flowerSway * 0.7f
+                        if (unlocked) rotationZ = flowerSway * 0.6f
                     }
                 )
             }

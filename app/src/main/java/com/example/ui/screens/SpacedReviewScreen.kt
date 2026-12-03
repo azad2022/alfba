@@ -20,7 +20,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,12 +49,15 @@ import androidx.compose.ui.unit.sp
 import com.example.data.curriculum.CurriculumCatalog
 import com.example.domain.model.PersianLetter
 import com.example.ui.components.CartoonGlossyBubble
+import com.example.ui.components.CartoonIllustration
 import com.example.ui.components.CartoonSparkleBurst
 import com.example.ui.components.CartoonStaggeredPop
-import com.example.ui.components.CartoonWobbleBadge
+import com.example.ui.components.CartoonSubject
 import com.example.ui.components.ClayButton
 import com.example.ui.components.ClayCard
 import com.example.ui.components.TopGardenBar
+import com.example.ui.components.maskTargetLetter
+import com.example.ui.components.resolveCartoonSubject
 import com.example.ui.components.toPersianDigits
 import com.example.ui.theme.CoralContainer
 import com.example.ui.theme.CreamSky
@@ -120,21 +129,32 @@ fun SpacedReviewScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            CartoonWobbleBadge(
-                                emoji = "🏆",
+                            CartoonIllustration(
+                                subject = CartoonSubject.TROPHY,
                                 accentColor = LeafGreen,
-                                size = 86.dp
+                                size = 88.dp
                             )
                             Text(
                                 text = "آفرین قهرمان!",
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = DeepInk
                             )
-                            Text(
-                                text = "${correctCount.toPersianDigits()} / ${reviewQueue.size.toPersianDigits()} ⭐",
-                                style = MaterialTheme.typography.headlineLarge,
-                                color = LavenderBerry
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "${correctCount.toPersianDigits()} / ${reviewQueue.size.toPersianDigits()}",
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    color = LavenderBerry
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.Star,
+                                    contentDescription = null,
+                                    tint = LeafGreen,
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            }
                             ClayButton(
                                 text = "برگشت به باغ",
                                 onClick = onBack,
@@ -156,10 +176,7 @@ fun SpacedReviewScreen(
             }
 
             val maskedWord = remember(target.id) {
-                val targetChars = if (target.glyph == "ا") "آا" else target.glyph
-                target.exampleWord.map { ch ->
-                    if (targetChars.contains(ch)) '؟' else ch
-                }.joinToString("")
+                maskTargetLetter(target.exampleWord, target.glyph)
             }
 
             val progressAnim by animateFloatAsState(
@@ -213,10 +230,10 @@ fun SpacedReviewScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceEvenly
                             ) {
-                                CartoonWobbleBadge(
-                                    emoji = target.exampleEmoji,
+                                CartoonIllustration(
+                                    subject = resolveCartoonSubject(target.exampleWord),
                                     accentColor = LavenderBerry,
-                                    size = 84.dp
+                                    size = 86.dp
                                 )
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
@@ -226,7 +243,7 @@ fun SpacedReviewScreen(
                                         color = DeepInk
                                     )
                                     Text(
-                                        text = "نشانه گمشده کدومه؟ 🧩",
+                                        text = "نشانه گمشده کدومه؟",
                                         style = MaterialTheme.typography.titleMedium,
                                         color = LavenderDark
                                     )
@@ -293,7 +310,12 @@ fun SpacedReviewScreen(
                                                     )
                                                 }
                                                 Spacer(modifier = Modifier.height(6.dp))
-                                                Text(text = option.characterEmoji, fontSize = 26.sp)
+                                                CartoonIllustration(
+                                                    subject = resolveCartoonSubject(option.exampleWord),
+                                                    accentColor = option.accentColor,
+                                                    size = 34.dp,
+                                                    showCircleFrame = false
+                                                )
                                             }
                                             if (picked && isRight) {
                                                 CartoonSparkleBurst(
@@ -314,7 +336,8 @@ fun SpacedReviewScreen(
 
                 if (answeredCurrent != null) {
                     ClayButton(
-                        text = if (stepIndex == reviewQueue.lastIndex) "دیدن نتیجه 🏆" else "بعدی ⬅️",
+                        text = if (stepIndex == reviewQueue.lastIndex) "دیدن نتیجه" else "بعدی",
+                        icon = if (stepIndex == reviewQueue.lastIndex) Icons.Rounded.EmojiEvents else Icons.AutoMirrored.Rounded.ArrowForward,
                         onClick = {
                             answeredCurrent = null
                             stepIndex++

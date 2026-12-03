@@ -15,6 +15,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,7 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -64,10 +66,11 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.curriculum.CurriculumCatalog
 import com.example.ui.components.AnimatedGuideHand
+import com.example.ui.components.CartoonIllustration
 import com.example.ui.components.CartoonSkyWorld
 import com.example.ui.components.CartoonSparkleBurst
 import com.example.ui.components.CartoonStaggeredPop
-import com.example.ui.components.CartoonWobbleBadge
+import com.example.ui.components.CartoonSubject
 import com.example.ui.components.ClayButton
 import com.example.ui.components.ClayCard
 import com.example.ui.components.MascotSpeechBanner
@@ -135,9 +138,9 @@ fun HomeScreen(
 
     val mascotCheers = remember {
         listOf(
-            "بزن بریم بازی و یادگیری! 🌟",
-            "با من نشانه‌ها رو پیدا کن! 🦋",
-            "هر بازی پر از ستاره طلاییه! ⭐"
+            "بزن بریم بازی و یادگیری!",
+            "با من نشانه‌ها رو پیدا کن!",
+            "هر بازی پر از ستاره طلاییه!"
         )
     }
     var mascotCheerIdx by remember { mutableIntStateOf(0) }
@@ -345,29 +348,32 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(58.dp)
-                                .graphicsLayer { rotationZ = giftWiggle }
-                                .clip(CircleShape)
-                                .background(SunnyMarigold),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Rounded.CardGiftcard,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(34.dp)
+                        Box(modifier = Modifier.graphicsLayer { rotationZ = giftWiggle }) {
+                            CartoonIllustration(
+                                subject = CartoonSubject.GIFT,
+                                accentColor = SunnyMarigold,
+                                size = 58.dp
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "+۵ ستاره طلایی",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = DeepInk
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.Star,
+                                    contentDescription = null,
+                                    tint = SunnyMarigoldDark,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                             Text(
-                                text = "🎁  +۵ ⭐",
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = DeepInk
-                            )
-                            Text(
-                                text = "هدیه امروز",
+                                text = "هدیه امروز تو",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MutedInk
                             )
@@ -382,8 +388,8 @@ fun HomeScreen(
         item {
             CartoonStaggeredPop(index = 1) {
                 VisualStageCard(
-                    visualBadge = "ا ب پ",
-                    emoji = "🌱",
+                    visualBadge = "آ ب پ",
+                    subject = CartoonSubject.FLOWER,
                     title = stringResource(R.string.stage_letters_title),
                     subtitle = "بازی حباب، خط‌کشی و شکل حروف",
                     progressText = "${state.masteredLettersCount.toPersianDigits()} / ${CurriculumCatalog.letters.size.toPersianDigits()}",
@@ -404,7 +410,7 @@ fun HomeScreen(
             CartoonStaggeredPop(index = 2) {
                 VisualStageCard(
                     visualBadge = "ب + ا = با",
-                    emoji = "🧱",
+                    subject = CartoonSubject.APPLE,
                     title = stringResource(R.string.stage_words_title),
                     subtitle = "جورچین تصویری کلمه و هجا",
                     progressText = "${state.completedWordsCount.toPersianDigits()} / ${CurriculumCatalog.wordLessons.size.toPersianDigits()}",
@@ -424,8 +430,8 @@ fun HomeScreen(
         item {
             CartoonStaggeredPop(index = 3) {
                 VisualStageCard(
-                    visualBadge = "👨💧",
-                    emoji = "📖",
+                    visualBadge = "بابا + آب",
+                    subject = CartoonSubject.BOOK,
                     title = stringResource(R.string.stage_sentences_title),
                     subtitle = "داستان و جمله‌سازی با تصویر",
                     progressText = "${state.completedSentencesCount.toPersianDigits()} / ${CurriculumCatalog.sentenceLessons.size.toPersianDigits()}",
@@ -458,8 +464,8 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        CartoonWobbleBadge(
-                            emoji = "🎯",
+                        CartoonIllustration(
+                            subject = CartoonSubject.TARGET,
                             accentColor = LavenderBerry,
                             size = 58.dp
                         )
@@ -469,11 +475,41 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.titleLarge,
                                 color = DeepInk
                             )
-                            Text(
-                                text = "🍎 ❓یب  ←  س",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = LavenderDark
-                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                CartoonIllustration(
+                                    subject = CartoonSubject.APPLE,
+                                    accentColor = CoralPeach,
+                                    size = 28.dp,
+                                    showCircleFrame = false
+                                )
+                                Text(
+                                    text = "؟یب",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = LavenderDark
+                                )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                    contentDescription = null,
+                                    tint = LavenderDark,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = Color.White
+                                ) {
+                                    Text(
+                                        text = "س",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = LavenderDark,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
                         }
                         ClayButton(
                             text = "بازی!",
@@ -516,10 +552,11 @@ private fun StatPill(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VisualStageCard(
     visualBadge: String,
-    emoji: String,
+    subject: CartoonSubject,
     title: String,
     subtitle: String,
     progressText: String,
@@ -559,15 +596,15 @@ private fun VisualStageCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CartoonWobbleBadge(
-                emoji = emoji,
+            CartoonIllustration(
+                subject = subject,
                 accentColor = accentColor,
                 size = 62.dp
             )
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         text = title,
@@ -586,6 +623,7 @@ private fun VisualStageCard(
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,

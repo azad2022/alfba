@@ -62,11 +62,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.curriculum.CurriculumCatalog
+import com.example.ui.components.CartoonIllustration
 import com.example.ui.components.CartoonSparkleBurst
-import com.example.ui.components.CartoonWobbleBadge
 import com.example.ui.components.ClayButton
 import com.example.ui.components.ClayCard
 import com.example.ui.components.TopGardenBar
+import com.example.ui.components.resolveCartoonSubject
 import com.example.ui.components.toPersianDigits
 import com.example.ui.theme.CoralContainer
 import com.example.ui.theme.CoralPeach
@@ -89,6 +90,7 @@ import com.example.ui.viewmodel.AlefbaUiState
 fun WordBuilderScreen(
     state: AlefbaUiState,
     onTapTile: () -> Unit,
+    onSnapCorrect: () -> Unit,
     onRetry: () -> Unit,
     onWordCompleted: (String, String) -> Unit,
     onBack: () -> Unit
@@ -189,9 +191,14 @@ fun WordBuilderScreen(
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text(text = lesson.emoji, fontSize = 20.sp)
+                                CartoonIllustration(
+                                    subject = resolveCartoonSubject(lesson.word),
+                                    accentColor = SunnyMarigold,
+                                    size = 26.dp,
+                                    showCircleFrame = false
+                                )
                                 Text(
                                     text = lesson.word,
                                     style = MaterialTheme.typography.titleMedium,
@@ -243,10 +250,10 @@ fun WordBuilderScreen(
                             }
                         }
 
-                        CartoonWobbleBadge(
-                            emoji = currentWord.emoji,
+                        CartoonIllustration(
+                            subject = resolveCartoonSubject(currentWord.word),
                             accentColor = SunnyMarigold,
-                            size = 86.dp
+                            size = 88.dp
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -283,7 +290,7 @@ fun WordBuilderScreen(
                     borderColor = if (isSolved) LeafGreen else SoftMint
                 ) {
                     Text(
-                        text = if (isSolved) "آفرین! کلمه کامل شد 🎉" else "حروف هم‌شکل را توی خانه‌ها بگذار:",
+                        text = if (isSolved) "آفرین! کلمه کامل شد" else "حروف هم‌شکل را توی خانه‌ها بگذار:",
                         style = MaterialTheme.typography.titleMedium,
                         color = DeepInk
                     )
@@ -388,15 +395,16 @@ fun WordBuilderScreen(
                             shadowColor = if (isUsed) SoftBorder else SunnyMarigoldDark,
                             onClick = if (isUsed || isSolved) null else {
                                 {
-                                    onTapTile()
                                     val expectedNext = currentWord.letterTiles[pickedTileIndices.size]
                                     if (glyph == expectedNext) {
                                         wrongTileIndex = -1
                                         pickedTileIndices.add(tileIndex)
+                                        onSnapCorrect()
                                         if (pickedTileIndices.size == currentWord.letterTiles.size) {
                                             onWordCompleted(currentWord.id, currentWord.word)
                                         }
                                     } else {
+                                        onTapTile()
                                         wrongTileIndex = tileIndex
                                         wrongShakeTrigger++
                                         onRetry()

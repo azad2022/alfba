@@ -31,11 +31,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.data.curriculum.CurriculumCatalog
+import com.example.ui.components.CartoonIllustration
 import com.example.ui.components.CartoonSparkleBurst
 import com.example.ui.components.CartoonStaggeredPop
-import com.example.ui.components.CartoonWobbleBadge
 import com.example.ui.components.ClayCard
 import com.example.ui.components.TopGardenBar
+import com.example.ui.components.resolveCartoonSubject
 import com.example.ui.components.toPersianDigits
 import com.example.ui.theme.CreamSky
 import com.example.ui.theme.DeepInk
@@ -116,8 +117,8 @@ fun BadgesScreen(
                                 horizontalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
                                 if (unlocked) {
-                                    CartoonWobbleBadge(
-                                        emoji = badge.emoji,
+                                    CartoonIllustration(
+                                        subject = resolveCartoonSubject(badge.title),
                                         accentColor = badge.accentColor,
                                         size = 62.dp
                                     )

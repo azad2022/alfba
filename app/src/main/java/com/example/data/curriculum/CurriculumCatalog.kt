@@ -50,7 +50,7 @@ object CurriculumCatalog {
     val letters: List<PersianLetter> = listOf(
         PersianLetter(
             id = "alef", orderIndex = 1, chapterIndex = 1,
-            glyph = "ا", displayGlyph = "آ / ا", name = "آ اِلف",
+            glyph = "ا", displayGlyph = "آ / ا", name = "اَلِف (آ / ا)",
             phoneticCue = "صدای آ کشیده مثل آب و اَ مثل اَنار",
             forms = LetterForms("آ / ا", "آ / ا", "ـا", "ـا"),
             characterTitle = "آقا ابرِ مهربان", characterEmoji = "☁️",

@@ -192,7 +192,9 @@ fun BaghAlefbaApp(
                                         "letter_${letter.id}"
                                     )
                                 },
+                                onBrushMove = { viewModel.playBrushSparkle() },
                                 onCompleteTrace = { viewModel.completeTracing(letter) },
+                                onBubblePop = { viewModel.playBubblePop() },
                                 onWrongBubble = { viewModel.playRetry() },
                                 onCompleteBubbleGame = { viewModel.completeBubbleGame(letter) },
                                 onQuizAnswer = { correct ->
@@ -212,6 +214,7 @@ fun BaghAlefbaApp(
                             WordBuilderScreen(
                                 state = state,
                                 onTapTile = { viewModel.playTap() },
+                                onSnapCorrect = { viewModel.playWordSnap() },
                                 onRetry = {
                                     viewModel.playRetry()
                                     viewModel.speakTeacher("اشکالی نداره عزیزم، یه نشانه دیگه رو امتحان کن!", "retry_gentle")
@@ -231,6 +234,7 @@ fun BaghAlefbaApp(
                             SentenceBuilderScreen(
                                 state = state,
                                 onTapWord = { viewModel.playTap() },
+                                onSnapCorrect = { viewModel.playWordSnap() },
                                 onRetry = {
                                     viewModel.playRetry()
                                     viewModel.speakTeacher("اشکالی نداره عزیزم، کارت درست رو پیدا کن!", "retry_gentle")

@@ -40,9 +40,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Brush
+import androidx.compose.material.icons.rounded.BubbleChart
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Train
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -69,6 +77,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.ui.platform.LocalDensity
@@ -81,15 +90,18 @@ import com.example.data.curriculum.CurriculumCatalog
 import com.example.domain.model.PersianLetter
 import com.example.ui.components.AnimatedGuideHand
 import com.example.ui.components.CartoonGlossyBubble
+import com.example.ui.components.CartoonIllustration
 import com.example.ui.components.CartoonSkyWorld
 import com.example.ui.components.CartoonSparkleBurst
 import com.example.ui.components.CartoonStaggeredPop
+import com.example.ui.components.CartoonSubject
 import com.example.ui.components.CartoonTrainPositionBadge
-import com.example.ui.components.CartoonWobbleBadge
 import com.example.ui.components.ClayButton
 import com.example.ui.components.ClayCard
 import com.example.ui.components.HighlightedWordText
 import com.example.ui.components.TopGardenBar
+import com.example.ui.components.maskTargetLetter
+import com.example.ui.components.resolveCartoonSubject
 import com.example.ui.components.toPersianDigits
 import com.example.ui.theme.CoralContainer
 import com.example.ui.theme.CoralPeach
@@ -114,11 +126,11 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-private enum class LetterStudioTab(val label: String, val emoji: String) {
-    DISCOVER("کشف", "👀"),
-    TRACE("نقاشی", "✏️"),
-    BUBBLES("حباب‌ها", "🫧"),
-    MATCH("جورچین", "🧩")
+private enum class LetterStudioTab(val label: String, val icon: ImageVector) {
+    DISCOVER("کشف", Icons.Rounded.Visibility),
+    TRACE("نقاشی", Icons.Rounded.Brush),
+    BUBBLES("حباب‌ها", Icons.Rounded.BubbleChart),
+    MATCH("جورچین", Icons.Rounded.Extension)
 }
 
 @Composable
@@ -126,7 +138,9 @@ fun LetterDetailScreen(
     letter: PersianLetter,
     totalStars: Int,
     onTapChime: () -> Unit,
+    onBrushMove: () -> Unit,
     onCompleteTrace: () -> Unit,
+    onBubblePop: () -> Unit,
     onWrongBubble: () -> Unit,
     onCompleteBubbleGame: () -> Unit,
     onQuizAnswer: (Boolean) -> Unit,
@@ -184,9 +198,15 @@ fun LetterDetailScreen(
                 ) {
                     Column(
                         modifier = Modifier.padding(vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Text(text = tab.emoji, fontSize = 22.sp)
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = null,
+                            tint = if (selected) Color.White else letter.accentColor,
+                            modifier = Modifier.size(22.dp)
+                        )
                         Text(
                             text = tab.label,
                             style = MaterialTheme.typography.labelLarge,
@@ -216,11 +236,12 @@ fun LetterDetailScreen(
                 )
                 LetterStudioTab.TRACE -> TraceLetterPane(
                     letter = letter,
+                    onBrushMove = onBrushMove,
                     onCompleteTrace = onCompleteTrace
                 )
                 LetterStudioTab.BUBBLES -> BubblePopGamePane(
                     letter = letter,
-                    onPopMatch = onTapChime,
+                    onPopMatch = onBubblePop,
                     onWrongPop = onWrongBubble,
                     onCompleteGame = onCompleteBubbleGame
                 )
@@ -293,12 +314,23 @@ private fun DiscoverLetterPane(
                             shape = RoundedCornerShape(50),
                             color = letter.accentColor.copy(alpha = 0.16f)
                         ) {
-                            Text(
-                                text = "${letter.characterEmoji}  ${letter.characterTitle}",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = DeepInk,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                CartoonIllustration(
+                                    subject = resolveCartoonSubject(letter.characterTitle),
+                                    accentColor = letter.accentColor,
+                                    size = 30.dp,
+                                    showCircleFrame = false
+                                )
+                                Text(
+                                    text = letter.characterTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = DeepInk
+                                )
+                            }
                         }
                         AnimatedGuideHand(tint = letter.accentColor)
                     }
@@ -323,20 +355,23 @@ private fun DiscoverLetterPane(
                             )
                         }
 
-                        Text(
-                            text = "⬅️",
-                            fontSize = 30.sp,
-                            modifier = Modifier.offset { IntOffset(arrowSlide.roundToInt(), 0) }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null,
+                            tint = letter.accentColor,
+                            modifier = Modifier
+                                .size(34.dp)
+                                .offset { IntOffset(arrowSlide.roundToInt(), 0) }
                         )
 
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.offset { IntOffset(0, floatY.roundToInt()) }
                         ) {
-                            CartoonWobbleBadge(
-                                emoji = letter.exampleEmoji,
+                            CartoonIllustration(
+                                subject = resolveCartoonSubject(letter.exampleWord),
                                 accentColor = SunnyMarigold,
-                                size = 86.dp
+                                size = 90.dp
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             HighlightedWordText(
@@ -357,11 +392,22 @@ private fun DiscoverLetterPane(
                 modifier = Modifier.fillMaxWidth(),
                 containerColor = Color.White
             ) {
-                Text(
-                    text = "🚂 قطار شکل‌های نشانه:",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = DeepInk
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Train,
+                        contentDescription = null,
+                        tint = letter.accentColor,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Text(
+                        text = "قطار شکل‌های نشانه:",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = DeepInk
+                    )
+                }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -377,7 +423,8 @@ private fun DiscoverLetterPane(
 
         item {
             ClayButton(
-                text = "✏️ بیا بکشیم!",
+                text = "بیا بکشیم!",
+                icon = Icons.Rounded.Brush,
                 onClick = onGoTrace,
                 containerColor = letter.accentColor,
                 shadowColor = letter.accentColor.copy(alpha = 0.7f),
@@ -430,6 +477,7 @@ private fun TrainFormCard(
 @Composable
 private fun TraceLetterPane(
     letter: PersianLetter,
+    onBrushMove: () -> Unit,
     onCompleteTrace: () -> Unit
 ) {
     val strokes = remember(letter.id) { mutableStateListOf<List<Offset>>() }
@@ -449,11 +497,7 @@ private fun TraceLetterPane(
 
     val traceGoal = with(LocalDensity.current) { 240.dp.toPx() }
     val flowerProgress = (totalDistance / traceGoal).coerceIn(0f, 1f)
-    val flowerEmoji = when {
-        flowerProgress >= 1f -> "🌸"
-        flowerProgress >= 0.45f -> "🌷"
-        else -> "🌱"
-    }
+    val flowerSubject = if (flowerProgress >= 0.45f) CartoonSubject.FLOWER else CartoonSubject.LEAF
     val flowerScale by animateFloatAsState(
         targetValue = when {
             flowerProgress >= 1f -> 1.24f
@@ -482,16 +526,13 @@ private fun TraceLetterPane(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            AnimatedContent(
-                targetState = flowerEmoji,
-                label = "flower_stage_anim"
-            ) { emoji ->
-                Text(
-                    text = emoji,
-                    fontSize = 32.sp,
-                    modifier = Modifier.scale(flowerScale)
-                )
-            }
+            CartoonIllustration(
+                subject = flowerSubject,
+                accentColor = LeafGreen,
+                size = 38.dp,
+                showCircleFrame = false,
+                modifier = Modifier.scale(flowerScale)
+            )
             LinearProgressIndicator(
                 progress = { flowerProgress },
                 modifier = Modifier
@@ -501,10 +542,13 @@ private fun TraceLetterPane(
                 color = LeafGreen,
                 trackColor = Color(0xFFE6ECEF)
             )
-            Text(
-                text = "⭐",
-                fontSize = 28.sp,
-                modifier = Modifier.scale(if (flowerProgress >= 0.5f) 1.2f else 1f)
+            Icon(
+                imageVector = Icons.Rounded.Star,
+                contentDescription = null,
+                tint = if (flowerProgress >= 0.5f) SunnyMarigoldDark else SoftBorder,
+                modifier = Modifier
+                    .size(30.dp)
+                    .scale(if (flowerProgress >= 0.5f) 1.2f else 1f)
             )
         }
 
@@ -521,11 +565,17 @@ private fun TraceLetterPane(
                 .background(Color.White)
                 .pointerInput(letter.id) {
                     detectDragGestures(
-                        onDragStart = { offset -> currentStroke = listOf(offset) },
+                        onDragStart = { offset ->
+                            currentStroke = listOf(offset)
+                            onBrushMove()
+                        },
                         onDrag = { change, dragAmount ->
                             change.consume()
                             currentStroke = currentStroke + change.position
                             totalDistance += dragAmount.getDistance()
+                            if (dragAmount.getDistance() > 3f) {
+                                onBrushMove()
+                            }
                         },
                         onDragEnd = {
                             if (currentStroke.isNotEmpty()) {
@@ -760,11 +810,22 @@ private fun BubblePopGamePane(
                     )
                 }
 
-                Text(
-                    text = "${score.toPersianDigits()}/${targetGoal.toPersianDigits()} ⭐",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = SunnyMarigoldDark
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "${score.toPersianDigits()}/${targetGoal.toPersianDigits()}",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = SunnyMarigoldDark
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.Star,
+                        contentDescription = null,
+                        tint = SunnyMarigoldDark,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
         }
 
@@ -935,10 +996,7 @@ private fun VisualMatchQuizPane(
     }
 
     val maskedWord = remember(targetLetter.id) {
-        val targetChars = if (targetLetter.glyph == "ا") "آا" else targetLetter.glyph
-        targetLetter.exampleWord.map { ch ->
-            if (targetChars.contains(ch)) '؟' else ch
-        }.joinToString("")
+        maskTargetLetter(targetLetter.exampleWord, targetLetter.glyph)
     }
 
     Column(
@@ -958,10 +1016,10 @@ private fun VisualMatchQuizPane(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                CartoonWobbleBadge(
-                    emoji = targetLetter.exampleEmoji,
+                CartoonIllustration(
+                    subject = resolveCartoonSubject(targetLetter.exampleWord),
                     accentColor = SunnyMarigold,
-                    size = 84.dp
+                    size = 86.dp
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -971,7 +1029,7 @@ private fun VisualMatchQuizPane(
                         color = DeepInk
                     )
                     Text(
-                        text = "نشانه گمشده کدومه؟ 🧩",
+                        text = "نشانه گمشده کدومه؟",
                         style = MaterialTheme.typography.titleMedium,
                         color = SunnyMarigoldDark
                     )
@@ -1032,9 +1090,11 @@ private fun VisualMatchQuizPane(
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = option.characterEmoji,
-                                    fontSize = 26.sp
+                                CartoonIllustration(
+                                    subject = resolveCartoonSubject(option.exampleWord),
+                                    accentColor = option.accentColor,
+                                    size = 34.dp,
+                                    showCircleFrame = false
                                 )
                             }
                             if (isSelected && isCorrect) {
